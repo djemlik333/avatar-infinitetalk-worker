@@ -13,6 +13,11 @@ fi
 echo "Using Python: $(which python) ($(python --version 2>&1))"
 
 mkdir -p /workspace/logs
+exec 9>/workspace/logs/start.lock
+if ! flock -n 9; then
+  echo "Another start.sh instance is already running; exiting duplicate."
+  exit 0
+fi
 
 echo "=== [1/5] System packages ==="
 apt-get update -qq
