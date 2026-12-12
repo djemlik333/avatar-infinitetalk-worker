@@ -5,6 +5,13 @@ export DEBIAN_FRONTEND=noninteractive
 export HF_HUB_ENABLE_HF_TRANSFER=1
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 
+# Activate Vast.ai PyTorch venv if present (vastai/pytorch images put torch in /venv/main)
+if [ -f /venv/main/bin/activate ]; then
+  # shellcheck disable=SC1091
+  source /venv/main/bin/activate
+fi
+echo "Using Python: $(which python) ($(python --version 2>&1))"
+
 mkdir -p /workspace/logs
 
 echo "=== [1/5] System packages ==="
