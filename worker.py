@@ -5,6 +5,7 @@ worker_config = WorkerConfig(
     model_server_url="http://127.0.0.1",
     model_server_port=int(os.environ.get("MODEL_SERVER_PORT", "8000")),
     model_log_file=os.environ.get("MODEL_LOG_FILE", "/workspace/logs/model_server.log"),
+    model_healthcheck_url="/health",
     handlers=[
         HandlerConfig(
             route="/v1/render",
@@ -17,17 +18,17 @@ worker_config = WorkerConfig(
         HandlerConfig(
             route="/health",
             allow_parallel_requests=True,
-            workload_calculator=lambda _payload: 0.0,
+            benchmark_config=BenchmarkConfig(
+                dataset=[{}],
+                runs=1,
+            ),
+            workload_calculator=lambda _payload: 1.0,
         ),
     ],
     log_action_config=LogActionConfig(
         on_load=["AVATAR_WORKER_READY"],
         on_error=["FATAL_WORKER_ERROR"],
-    ),
-    benchmark_config=BenchmarkConfig(
-        target_route="/health",
-        benchmark_payload={},
-        runs=1,
+        on_info=["Downloading", "Installing", "Loading InfiniteTalk", "WEIGHTS READY"],
     ),
 )
 

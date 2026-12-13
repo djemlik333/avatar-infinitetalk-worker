@@ -19,18 +19,24 @@ if ! flock -n 9; then
   exit 0
 fi
 
-echo "=== [1/5] System packages ==="
+# Mirror setup & weight download milestones into model_server.log so Vast PyWorker sees live on_info progress!
+log_step() {
+  echo "$1"
+  echo "$1" >> /workspace/logs/model_server.log
+}
+
+log_step "=== [1/5] Installing system packages ==="
 apt-get update -qq
 apt-get install -y -qq ffmpeg libsndfile1 git git-lfs curl ninja-build > /dev/null
 
-echo "=== [2/5] Clone InfiniteTalk ==="
+log_step "=== [2/5] Downloading InfiniteTalk repo ==="
 if [ ! -d /workspace/InfiniteTalk/.git ]; then
   rm -rf /workspace/InfiniteTalk
   git clone --depth 1 https://github.com/MeiGen-AI/InfiniteTalk.git /workspace/InfiniteTalk
 fi
 mkdir -p /workspace/InfiniteTalk/weights
 
-echo "=== [3/5] Python dependencies + prebuilt flash-attn + SageAttention ==="
+log_step "=== [3/5] Installing Python dependencies + flash-attn + SageAttention ==="
 pip install -q --no-cache-dir \
   "numpy<2.0" \
   "huggingface_hub>=0.26.0,<1.0.0" hf_transfer \
@@ -54,8 +60,8 @@ pip install -q --no-cache-dir --no-build-isolation \
 # Install SageAttention (fast wheel or build, non-fatal fallback to FlashAttention-2)
 pip install -q --no-cache-dir "sageattention==1.0.6" || true
 
-echo "=== [4/5] Download InfiniteTalk 14B (BF16) + LightX2V weights ==="
-python - <<'PY'
+log_step "=== [4/5] Downloading InfiniteTalk 14B (BF16) + LightX2V weights ==="
+python - <<'PY' | tee -a /workspace/logs/model_server.log
 from huggingface_hub import snapshot_download, hf_hub_download
 import os
 
