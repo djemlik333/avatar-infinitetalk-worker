@@ -109,10 +109,10 @@ hf_hub_download(
 print("WEIGHTS READY!", flush=True)
 PY
 
-echo "=== [5/5] Starting persistent FastAPI model server ==="
+log_step "=== [5/5] Starting persistent FastAPI model server ==="
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
-nohup uvicorn model_server:app --host 0.0.0.0 --port "${MODEL_SERVER_PORT:-8000}" > /workspace/logs/model_server.log 2>&1 </dev/null &
+nohup uvicorn model_server:app --host 0.0.0.0 --port "${MODEL_SERVER_PORT:-8000}" >> /workspace/logs/model_server.log 2>&1 </dev/null &
 echo "MODEL_SERVER_PID=$!"
 
 if [ "${RUN_PYWORKER:-0}" = "1" ]; then
